@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart DX - Chronic Monitoring</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&family=Tajawal:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-dark: #1b3a5d; /* */
+            --primary-teal: #30c2ad;
+            --chat-bg: #f8fafb;
+        }
+
+        body { font-family: 'Poppins', 'Tajawal', sans-serif; background-color: var(--chat-bg); margin: 0; display: flex; height: 100vh; transition: 0.3s; }
+
+        /* دعم اللغة العربية (RTL) */
+        [dir="rtl"] .chat-container { border-right: none; border-left: 1px solid #eee; }
+        [dir="rtl"] .doctor-info img { margin-right: 0; margin-left: 15px; }
+        [dir="rtl"] .vitals-panel h3 { border-bottom: 2px solid var(--primary-teal); padding-bottom: 10px; text-align: right; }
+        [dir="rtl"] .input-box label { text-align: right; }
+        [dir="rtl"] .input-box input { text-align: right; }
+        [dir="rtl"] .bot-msg { border-left: none; border-right: 5px solid var(--primary-teal); }
+
+        /* Sidebar */
+        .chat-sidebar { width: 80px; background: var(--primary-dark); display: flex; flex-direction: column; align-items: center; padding: 20px 0; flex-shrink: 0; }
+        .chat-sidebar img { width: 65px; margin-bottom: 30px; }
+        .back-btn { color: white; font-size: 1.5rem; cursor: pointer; transition: 0.3s; }
+        .back-btn:hover { color: var(--primary-teal); }
+
+        /* Main Layout */
+        .main-layout { flex-grow: 1; display: flex; min-width: 0; }
+
+        /* Chat Area */
+        .chat-container { flex: 2; display: flex; flex-direction: column; background: white; border-right: 1px solid #eee; }
+        .chat-header { padding: 15px 30px; border-bottom: 1px solid #eee; display: flex; justify-content: space-between; align-items: center; }
+        .doctor-info { display: flex; align-items: center; }
+        .doctor-info img { width: 60px; height: 60px; border-radius: 50%; margin-right: 15px; border: 2px solid var(--primary-teal); }
+        .doctor-info h4 { margin: 0; color: var(--primary-dark); }
+
+        .lang-toggle {
+            background: var(--primary-dark);
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: bold;
+            font-family: 'Tajawal';
+            font-size: 0.8rem;
+        }
+
+        .chat-messages { flex-grow: 1; padding: 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 15px; background: #fdfdfd; }
+        .message { max-width: 80%; padding: 12px 18px; border-radius: 12px; font-size: 0.95rem; animation: fadeIn 0.4s ease; line-height: 1.6; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+        .bot-msg { align-self: flex-start; background: #f0f4f8; color: var(--primary-dark); border-left: 5px solid var(--primary-teal); }
+        .user-msg { align-self: flex-end; background: var(--primary-dark); color: white; }
+
+        /* Vitals Input Panel */
+        .vitals-panel { width: 320px; background: white; padding: 30px; display: flex; flex-direction: column; gap: 20px; flex-shrink: 0; }
+        .vitals-panel h3 { color: var(--primary-dark); border-bottom: 2px solid var(--primary-teal); padding-bottom: 10px; margin-top: 0; }
+        .input-box { display: flex; flex-direction: column; gap: 5px; }
+        .input-box label { font-size: 0.85rem; font-weight: 600; color: #555; }
+        .input-box input { padding: 10px; border: 1px solid #ddd; border-radius: 8px; outline: none; transition: 0.3s; }
+        .input-box input:focus { border-color: var(--primary-teal); }
+        .btn-analyze { background: var(--primary-teal); color: white; padding: 12px; border: none; border-radius: 8px; cursor: pointer; font-weight: 600; transition: 0.3s; font-family: 'Tajawal'; }
+        .btn-analyze:hover { background: var(--primary-dark); }
+
+        /* Input Area Bottom */
+        .chat-input-area { padding: 20px; border-top: 1px solid #eee; display: flex; gap: 10px; }
+        .chat-input-area input { flex-grow: 1; padding: 12px; border: 1px solid #eee; border-radius: 25px; outline: none; }
+        .btn-send { background: var(--primary-teal); color: white; width: 45px; height: 45px; border-radius: 50%; display: flex; justify-content: center; align-items: center; cursor: pointer; border: none; }
+    
+        .prototype-notice {
+            margin: 0 0 18px; padding: 11px 14px; border: 1px solid #edc46c;
+            border-radius: 10px; background: #fff8e8; color: #684d16;
+            font-size: .88rem; line-height: 1.6;
+        }
+        .prototype-notice strong { font-weight: 700; }
+        .prototype-notice [lang="ar"] { display: inline; }
+        @media (max-width: 640px) { .prototype-notice { font-size: .8rem; padding: 9px 11px; } }
+
+    </style>
+</head>
+<body>
+
+    <div class="chat-sidebar">
+        <img src="assets/brand/smartdx-logo.png" alt="Logo">
+        <a href="patient.html" class="back-btn"><i class="fas fa-chevron-left"></i></a>
+    </div>
+
+    <div class="main-layout">
+        <div class="chat-container">
+        <div class="prototype-notice" role="note"><strong>Prototype demonstration only.</strong> No real AI service, backend, database, secure authentication, or live patient monitoring is connected. Do not use this interface for medical diagnosis or treatment decisions. <span lang="ar">نموذج تجريبي فقط: لا يوجد ربط فعلي بالذكاء الاصطناعي أو خادم أو قاعدة بيانات أو مراقبة مرضى. لا تستخدم هذه الواجهة لاتخاذ قرارات التشخيص أو العلاج.</span></div>
+            <div class="chat-header">
+                <div class="doctor-info">
+                    <img src="assets/images/doctor-illustration.png" alt="AI Specialist">
+                    <div>
+                        <h4 id="bot-name">Chronic Disease Assistant</h4>
+                        <span id="bot-status" style="font-size: 0.8rem; color: var(--primary-teal); font-weight: 600;">Systematic Logic Active</span>
+                    </div>
+                </div>
+                <button class="lang-toggle" onclick="toggleLanguage()">العربية</button>
+            </div>
+
+            <div class="chat-messages" id="chat-box">
+                <div class="message bot-msg" id="initial-msg">
+                    Welcome back. I am here to monitor your chronic conditions. Please enter your daily readings in the side panel or tell me if you feel any new symptoms.
+                </div>
+            </div>
+
+            <div class="chat-input-area">
+                <input type="text" id="user-input" placeholder="How are you feeling today?">
+                <button class="btn-send" onclick="sendMessage()"><i class="fas fa-paper-plane"></i></button>
+            </div>
+        </div>
+
+        <div class="vitals-panel">
+            <h3 id="panel-title"><i class="fas fa-heartbeat"></i> Daily Log</h3>
+            <div class="input-box">
+                <label id="lbl-bp">Blood Pressure (mmHg)</label>
+                <input type="text" id="v-bp" placeholder="e.g. 120/80">
+            </div>
+            <div class="input-box">
+                <label id="lbl-sugar">Blood Sugar (mg/dL)</label>
+                <input type="number" id="v-sugar" placeholder="e.g. 100">
+            </div>
+            <div class="input-box">
+                <label id="lbl-hr">Heart Rate (BPM)</label>
+                <input type="number" id="v-hr" placeholder="e.g. 72">
+            </div>
+            <button class="btn-analyze" id="btn-analyze" onclick="analyzeVitals()">Analyze Trends</button>
+            
+            <div id="analysis-result" style="margin-top: 10px; font-size: 0.9rem; border-radius: 8px;"></div>
+        </div>
+    </div>
+
+    <script>
+
+        function escapeHtml(value) {
+            return String(value).replace(/[&<>"']/g, char => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '\"': '&quot;', "'": '&#39;'
+            })[char]);
+        }
+
+        let currentLang = 'en';
+        const translations = {
+            en: {
+                toggle: "العربية",
+                name: "Chronic Disease Assistant",
+                status: "Demo Mode - No Clinical Monitoring",
+                initial: "Welcome back. I am here to monitor your chronic conditions. Please enter your daily readings in the side panel or tell me if you feel any new symptoms.",
+                placeholder: "How are you feeling today?",
+                panelTitle: "Daily Log",
+                bp: "Blood Pressure (mmHg)",
+                sugar: "Blood Sugar (mg/dL)",
+                hr: "Heart Rate (BPM)",
+                btnAnalyze: "Simulate Entry",
+                alertFill: "Please fill in your readings first.",
+                syncMsg: "Demo only: readings are not saved or synchronized with a doctor.",
+                analysisBot: (sugar, bp) => `<strong>Demo only:</strong> Values (${escapeHtml(sugar)}, ${escapeHtml(bp)}) were displayed locally. No medical analysis or diagnosis was performed.`
+            },
+            ar: {
+                toggle: "English",
+                name: "مساعد الأمراض المزمنة",
+                status: "وضع تجريبي - لا توجد مراقبة سريرية",
+                initial: "أهلاً بك مجدداً. أنا هنا لمراقبة حالتك المزمنة. يرجى إدخال قراءاتك اليومية في اللوحة الجانبية أو إخباري إذا كنت تشعر بأي أعراض جديدة.",
+                placeholder: "كيف تشعر اليوم؟",
+                panelTitle: "السجل اليومي",
+                bp: "ضغط الدم (ملم زئبق)",
+                sugar: "سكر الدم (ملغم/ديسيلتر)",
+                hr: "نبضات القلب (نبضة/دقيقة)",
+                btnAnalyze: "إدخال تجريبي",
+                alertFill: "يرجى إدخال القراءات أولاً.",
+                syncMsg: "وضع تجريبي فقط: لا يتم حفظ القراءات أو مزامنتها مع الطبيب.",
+                analysisBot: (sugar, bp) => `<strong>وضع تجريبي فقط:</strong> عُرضت القيم (${escapeHtml(sugar)}, ${escapeHtml(bp)}) محلياً. لم يتم إجراء تحليل طبي أو تشخيص.`
+            }
+        };
+
+        function toggleLanguage() {
+            currentLang = currentLang === 'en' ? 'ar' : 'en';
+            document.documentElement.dir = currentLang === 'ar' ? 'rtl' : 'ltr';
+            document.documentElement.lang = currentLang;
+
+            const t = translations[currentLang];
+            document.querySelector('.lang-toggle').innerText = t.toggle;
+            document.getElementById('bot-name').innerText = t.name;
+            document.getElementById('bot-status').innerText = t.status;
+            document.getElementById('initial-msg').innerText = t.initial;
+            document.getElementById('user-input').placeholder = t.placeholder;
+            document.getElementById('panel-title').innerHTML = `<i class="fas fa-heartbeat"></i> ${t.panelTitle}`;
+            document.getElementById('lbl-bp').innerText = t.bp;
+            document.getElementById('lbl-sugar').innerText = t.sugar;
+            document.getElementById('lbl-hr').innerText = t.hr;
+            document.getElementById('btn-analyze').innerText = t.btnAnalyze;
+        }
+
+        function sendMessage() {
+            const input = document.getElementById('user-input');
+            const chatBox = document.getElementById('chat-box');
+            if (input.value.trim() === "") return;
+
+            const userDiv = document.createElement('div');
+            userDiv.className = 'message user-msg';
+            userDiv.innerText = input.value;
+            chatBox.appendChild(userDiv);
+            input.value = "";
+            chatBox.scrollTop = chatBox.scrollHeight;
+        }
+
+        function analyzeVitals() {
+            const bp = document.getElementById('v-bp').value;
+            const sugar = document.getElementById('v-sugar').value;
+            const resultDiv = document.getElementById('analysis-result');
+            const chatBox = document.getElementById('chat-box');
+
+            if (!bp || !sugar) {
+                alert(translations[currentLang].alertFill);
+                return;
+            }
+
+            const botDiv = document.createElement('div');
+            botDiv.className = 'message bot-msg';
+            botDiv.innerHTML = translations[currentLang].analysisBot(sugar, bp);
+            chatBox.appendChild(botDiv);
+            chatBox.scrollTop = chatBox.scrollHeight;
+
+            resultDiv.style.padding = "10px";
+            resultDiv.style.background = "#e8f5e9";
+            resultDiv.style.color = "#2e7d32";
+            resultDiv.innerText = translations[currentLang].syncMsg;
+        }
+    </script>
+</body>
+</html>

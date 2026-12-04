@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart DX - AI Medical Assistant</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&family=Tajawal:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-dark: #1b3a5d;
+            --primary-teal: #30c2ad;
+            --chat-bg: #f0f2f5;
+        }
+
+        body {
+            font-family: 'Poppins', 'Tajawal', sans-serif;
+            background-color: var(--chat-bg);
+            margin: 0;
+            display: flex;
+            height: 100vh;
+            transition: 0.3s;
+        }
+
+        /* دعم اللغة العربية (RTL) */
+        [dir="rtl"] .doctor-info img { margin-right: 0; margin-left: 15px; }
+        [dir="rtl"] .input-icons { right: auto; left: 15px; }
+        [dir="rtl"] .input-wrapper input { padding: 12px 20px 12px 100px; text-align: right; }
+        [dir="rtl"] .bot-msg { border-left: none; border-right: 5px solid var(--primary-teal); border-bottom-left-radius: 15px; border-bottom-right-radius: 2px; }
+        [dir="rtl"] .user-msg { border-bottom-right-radius: 15px; border-bottom-left-radius: 2px; }
+
+        .chat-sidebar {
+            width: 80px;
+            background: var(--primary-dark);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px 0;
+        }
+
+        .chat-sidebar img { width: 65px; margin-bottom: 30px; }
+
+        .back-btn {
+            color: white;
+            font-size: 1.5rem;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .back-btn:hover { color: var(--primary-teal); }
+
+        .chat-container {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            background: white;
+            position: relative;
+        }
+
+        .chat-header {
+            padding: 15px 30px;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: white;
+            z-index: 10;
+        }
+
+        .doctor-info { display: flex; align-items: center; }
+        .doctor-info img { width: 60px; height: 60px; border-radius: 50%; margin-right: 15px; border: 2px solid var(--primary-teal); }
+        .doctor-info h4 { margin: 0; color: var(--primary-dark); }
+        .doctor-info span { font-size: 0.8rem; color: #2ecc71; }
+
+        /* زر تبديل اللغة */
+        .lang-toggle {
+            background: var(--primary-dark);
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-family: 'Tajawal', sans-serif;
+            font-weight: bold;
+            font-size: 0.8rem;
+        }
+
+        .chat-messages {
+            flex-grow: 1;
+            padding: 20px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            background: #f9f9f9;
+        }
+
+        .message {
+            max-width: 70%;
+            padding: 12px 18px;
+            border-radius: 15px;
+            font-size: 0.95rem;
+            line-height: 1.5;
+            animation: fadeIn 0.4s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .bot-msg {
+            align-self: flex-start;
+            background: white;
+            color: var(--primary-dark);
+            border: 1px solid #eee;
+            border-left: 5px solid var(--primary-teal);
+            border-bottom-left-radius: 2px;
+        }
+
+        .user-msg {
+            align-self: flex-end;
+            background: var(--primary-dark);
+            color: white;
+            border-bottom-right-radius: 2px;
+        }
+
+        .chat-input-area {
+            padding: 20px 30px;
+            background: white;
+            border-top: 1px solid #eee;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .input-wrapper {
+            flex-grow: 1;
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .input-wrapper input {
+            width: 100%;
+            padding: 12px 100px 12px 20px;
+            border: 2px solid #f0f0f0;
+            border-radius: 25px;
+            outline: none;
+            transition: 0.3s;
+        }
+
+        .input-wrapper input:focus { border-color: var(--primary-teal); }
+
+        .input-icons {
+            position: absolute;
+            right: 15px;
+            display: flex;
+            gap: 15px;
+            color: #999;
+        }
+
+        .input-icons i { cursor: pointer; transition: 0.3s; }
+        .input-icons i:hover { color: var(--primary-teal); }
+
+        .btn-send {
+            background: var(--primary-teal);
+            color: white;
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            border: none;
+            box-shadow: 0 4px 10px rgba(48, 194, 173, 0.3);
+        }
+    
+        .prototype-notice {
+            margin: 0 0 18px; padding: 11px 14px; border: 1px solid #edc46c;
+            border-radius: 10px; background: #fff8e8; color: #684d16;
+            font-size: .88rem; line-height: 1.6;
+        }
+        .prototype-notice strong { font-weight: 700; }
+        .prototype-notice [lang="ar"] { display: inline; }
+        @media (max-width: 640px) { .prototype-notice { font-size: .8rem; padding: 9px 11px; } }
+
+    </style>
+</head>
+<body>
+
+    <div class="chat-sidebar">
+        <img src="assets/brand/smartdx-logo.png" alt="Logo">
+        <a href="patient.html" class="back-btn"><i class="fas fa-chevron-left"></i></a>
+    </div>
+
+    <div class="chat-container">
+        <div class="prototype-notice" role="note"><strong>Prototype demonstration only.</strong> No real AI service, backend, database, secure authentication, or live patient monitoring is connected. Do not use this interface for medical diagnosis or treatment decisions. <span lang="ar">نموذج تجريبي فقط: لا يوجد ربط فعلي بالذكاء الاصطناعي أو خادم أو قاعدة بيانات أو مراقبة مرضى. لا تستخدم هذه الواجهة لاتخاذ قرارات التشخيص أو العلاج.</span></div>
+        <div class="chat-header">
+            <div class="doctor-info">
+                <img src="assets/images/doctor-illustration.png" alt="AI Doc">
+                <div>
+                    <h4 id="bot-name">Smart DX Assistant</h4>
+                    <span id="status-text"><i class="fas fa-circle" style="font-size: 8px;"></i> Online</span>
+                </div>
+            </div>
+            <button class="lang-toggle" onclick="toggleLanguage()">العربية</button>
+        </div>
+
+        <div class="chat-messages" id="chat-box">
+            <div class="message bot-msg" id="initial-msg">
+                Hello! I am your AI Medical Assistant. Please tell me your symptoms or upload your lab results.
+            </div>
+        </div>
+
+        <div class="chat-input-area">
+            <div class="input-wrapper">
+                <input type="text" id="user-input" placeholder="Type your medical question here...">
+                <div class="input-icons">
+                    <i class="fas fa-image" title="Send Photo"></i>
+                    <i class="fas fa-microphone" title="Voice Recording"></i>
+                </div>
+            </div>
+            <button class="btn-send" onclick="sendMessage()"><i class="fas fa-paper-plane"></i></button>
+        </div>
+    </div>
+
+    <script>
+        let currentLang = 'en';
+        const translations = {
+            en: {
+                toggle: "العربية",
+                name: "Smart DX Assistant",
+                status: "Demo Mode",
+                initial: "Hello! I am your AI Medical Assistant. Please tell me your symptoms or upload your lab results.",
+                placeholder: "Type your medical question here...",
+                analyzing: "Demo response: no AI model or medical rules are connected. This page does not analyze symptoms or provide medical advice."
+            },
+            ar: {
+                toggle: "English",
+                name: "مساعد سمارت دي إكس",
+                status: "وضع تجريبي",
+                initial: "أهلاً بك! أنا مساعدك الطبي الذكي. يرجى إخباري بأعراضك أو رفع نتائج مختبرك.",
+                placeholder: "اكتب سؤالك الطبي هنا...",
+                analyzing: "رسالة تجريبية: لا يوجد نموذج ذكاء اصطناعي أو قواعد طبية متصلة. هذه الصفحة لا تحلل الأعراض ولا تقدم نصيحة طبية."
+            }
+        };
+
+        function toggleLanguage() {
+            currentLang = currentLang === 'en' ? 'ar' : 'en';
+            document.documentElement.dir = currentLang === 'ar' ? 'rtl' : 'ltr';
+            document.documentElement.lang = currentLang;
+
+            const t = translations[currentLang];
+            document.querySelector('.lang-toggle').innerText = t.toggle;
+            document.getElementById('bot-name').innerText = t.name;
+            document.getElementById('status-text').innerHTML = `<i class="fas fa-circle" style="font-size: 8px;"></i> ${t.status}`;
+            document.getElementById('initial-msg').innerText = t.initial;
+            document.getElementById('user-input').placeholder = t.placeholder;
+        }
+
+        function sendMessage() {
+            const input = document.getElementById('user-input');
+            const chatBox = document.getElementById('chat-box');
+
+            if (input.value.trim() === "") return;
+
+            const userDiv = document.createElement('div');
+            userDiv.className = 'message user-msg';
+            userDiv.innerText = input.value;
+            chatBox.appendChild(userDiv);
+
+            setTimeout(() => {
+                const botDiv = document.createElement('div');
+                botDiv.className = 'message bot-msg';
+                botDiv.innerText = translations[currentLang].analyzing;
+                chatBox.appendChild(botDiv);
+                chatBox.scrollTop = chatBox.scrollHeight;
+            }, 1000);
+
+            input.value = "";
+            chatBox.scrollTop = chatBox.scrollHeight;
+        }
+    </script>
+
+</body>
+</html>

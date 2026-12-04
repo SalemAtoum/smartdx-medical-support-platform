@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart DX - Patient Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&family=Tajawal:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-dark: #1b3a5d;
+            --primary-teal: #30c2ad;
+            --light-bg: #f4f7f6;
+            --sidebar-width: 260px;
+        }
+
+        body {
+            font-family: 'Poppins', 'Tajawal', sans-serif;
+            background-color: var(--light-bg);
+            margin: 0;
+            display: flex;
+            transition: 0.3s;
+        }
+
+        /* دعم اللغة العربية (RTL) */
+        [dir="rtl"] .sidebar { right: 0; left: auto; border-left: 1px solid rgba(255,255,255,0.1); }
+        [dir="rtl"] .main-content { margin-right: var(--sidebar-width); margin-left: 0; }
+        [dir="rtl"] .nav-item i { margin-left: 15px; margin-right: 0; }
+        [dir="rtl"] .med-item { border-left: none; border-right: 5px solid var(--primary-teal); }
+        [dir="rtl"] .wiki-card { border-top: none; border-right: 5px solid var(--primary-teal); text-align: right; }
+
+        /* Sidebar Styling */
+        .sidebar {
+            width: var(--sidebar-width);
+            height: 100vh;
+            background: var(--primary-dark);
+            color: white;
+            position: fixed;
+            display: flex;
+            flex-direction: column;
+            padding: 20px 0;
+            z-index: 100;
+        }
+
+        .sidebar-header { text-align: center; padding-bottom: 20px; border-bottom: 1px solid rgba(255,255,255,0.1); }
+        .sidebar-header img { width: 150px; }
+        .nav-links { list-style: none; padding: 20px 0; margin: 0; flex-grow: 1; }
+
+        .nav-item {
+            padding: 15px 25px;
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+            transition: 0.3s;
+            color: rgba(255,255,255,0.7);
+        }
+
+        .nav-item i { margin-right: 15px; width: 20px; }
+        .nav-item:hover, .nav-item.active {
+            background: rgba(48, 194, 173, 0.2);
+            color: var(--primary-teal);
+            border-left: 4px solid var(--primary-teal);
+        }
+
+        [dir="rtl"] .nav-item:hover, [dir="rtl"] .nav-item.active {
+            border-left: none;
+            border-right: 4px solid var(--primary-teal);
+        }
+
+        /* Main Content */
+        .main-content { margin-left: var(--sidebar-width); width: calc(100% - var(--sidebar-width)); padding: 30px; }
+        
+        .content-section { display: none; animation: fadeIn 0.5s ease; }
+        .content-section.active { display: block; }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        .welcome-section { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; }
+        .welcome-text h1 { color: var(--primary-dark); margin: 0; font-size: 1.8rem; }
+        .welcome-text p { color: #666; margin: 5px 0 0; }
+
+        .lang-toggle {
+            background: var(--primary-teal);
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: bold;
+            font-family: 'Tajawal';
+        }
+
+        /* Cards Styling */
+        .dashboard-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; }
+        .card { background: white; padding: 25px; border-radius: 15px; box-shadow: 0 5px 15px rgba(0,0,0,0.05); transition: 0.3s; position: relative; overflow: hidden; }
+        .card:hover { transform: translateY(-5px); }
+        .card h3 { color: var(--primary-dark); margin-top: 0; }
+        .card p { font-size: 0.9rem; color: #777; line-height: 1.6; }
+
+        .card.featured { background: linear-gradient(135deg, var(--primary-teal) 0%, #28a896 100%); color: white; }
+        .card.featured h3, .card.featured p { color: white; }
+
+        .btn-start { background: var(--primary-dark); color: white; border: none; padding: 10px 20px; border-radius: 8px; cursor: pointer; font-weight: 500; display: inline-flex; align-items: center; text-decoration: none; margin-top: 10px; font-family: 'Tajawal', 'Poppins'; }
+        .card.featured .btn-start { background: white; color: var(--primary-teal); }
+
+        .icon-box { font-size: 2rem; margin-bottom: 15px; color: var(--primary-teal); }
+        .card.featured .icon-box { color: white; }
+
+        /* Medication Tracker */
+        .med-item { background: #fff; padding: 15px; border-radius: 10px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; border-left: 5px solid var(--primary-teal); box-shadow: 0 2px 5px rgba(0,0,0,0.05); }
+
+        /* Map & Wiki */
+        .map-container { background: #fff; height: 450px; border-radius: 15px; border: 2px solid #eee; overflow: hidden; }
+        .wiki-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; }
+        .wiki-card { background: white; padding: 20px; border-radius: 12px; border-top: 5px solid var(--primary-teal); box-shadow: 0 4px 10px rgba(0,0,0,0.05); }
+
+        .logout-item { margin-top: auto; margin-bottom: 30px; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 15px !important; }
+    
+        .prototype-notice {
+            margin: 0 0 18px; padding: 11px 14px; border: 1px solid #edc46c;
+            border-radius: 10px; background: #fff8e8; color: #684d16;
+            font-size: .88rem; line-height: 1.6;
+        }
+        .prototype-notice strong { font-weight: 700; }
+        .prototype-notice [lang="ar"] { display: inline; }
+        @media (max-width: 640px) { .prototype-notice { font-size: .8rem; padding: 9px 11px; } }
+
+    </style>
+</head>
+<body>
+
+    <div class="sidebar">
+        <div class="sidebar-header"><img src="assets/brand/smartdx-logo.png" alt="Logo"></div>
+        <ul class="nav-links">
+            <li class="nav-item active" id="nav-overview" onclick="showSection('overview')"><i class="fas fa-th-large"></i> Overview</li>
+            <li class="nav-item" onclick="window.location.href='ai_chat.html'"><i class="fas fa-comment-medical"></i> AI Diagnosis</li>
+            <li class="nav-item" id="nav-med" onclick="showSection('medication')"><i class="fas fa-capsules"></i> Med Tracker</li>
+            <li class="nav-item" id="nav-map" onclick="showSection('map')"><i class="fas fa-map-marker-alt"></i> Nearby Centers</li>
+            <li class="nav-item" id="nav-wiki" onclick="showSection('wiki')"><i class="fas fa-book-medical"></i> Health Wiki</li>
+        </ul>
+        <div class="nav-item logout-item" onclick="window.location.href='index.html'">
+            <i class="fas fa-sign-out-alt"></i> <span id="nav-logout">Logout</span>
+        </div>
+    </div>
+
+    <div class="main-content">
+        <div class="prototype-notice" role="note"><strong>Prototype demonstration only.</strong> No real AI service, backend, database, secure authentication, or live patient monitoring is connected. Do not use this interface for medical diagnosis or treatment decisions. <span lang="ar">نموذج تجريبي فقط: لا يوجد ربط فعلي بالذكاء الاصطناعي أو خادم أو قاعدة بيانات أو مراقبة مرضى. لا تستخدم هذه الواجهة لاتخاذ قرارات التشخيص أو العلاج.</span></div>
+        
+        <section id="overview" class="content-section active">
+            <div class="welcome-section">
+                <div class="welcome-text">
+                    <h1 id="welcome-h1">Welcome, Patient!</h1>
+                    <p id="welcome-p">Your AI-powered health assistant is ready to help you today.</p>
+                </div>
+                <button class="lang-toggle" onclick="toggleLanguage()">العربية</button>
+            </div>
+
+            <div class="dashboard-grid">
+                <div class="card">
+                    <div class="icon-box"><i class="fas fa-file-medical-alt"></i></div>
+                    <h3 id="card-lab-h">Lab Interpretation</h3>
+                    <p id="card-lab-p">Easily understand your lab and hospital results with AI-powered explanations designed for patients.</p>
+                    <a href="ai_chat.html" class="btn-start" id="btn-start-lab">Start Diagnosis <i class="fas fa-arrow-right" style="margin-left: 10px;"></i></a>
+                </div>
+
+                <div class="card featured">
+                    <div class="icon-box"><i class="fas fa-heartbeat"></i></div>
+                    <h3 id="card-chronic-h">Chronic Diseases</h3>
+                    <p id="card-chronic-p">Log daily symptoms and medications, and receive smart summaries to monitor long-term health.</p>
+                    <a href="chronic_chat.html" class="btn-start" id="btn-monitor">Monitor Now <i class="fas fa-arrow-right" style="margin-left: 10px;"></i></a>
+                </div>
+
+                <div class="card">
+                    <div class="icon-box"><i class="fas fa-clock"></i></div>
+                    <h3 id="card-med-h">Medication Tracker</h3>
+                    <p id="card-med-p">Never miss a dose. Schedule your medical appointments and receive timely reminders.</p>
+                    <a href="#" class="btn-start" id="btn-reminders" onclick="showSection('medication')">Set Reminders</a>
+                </div>
+
+                <div class="card">
+                    <div class="icon-box"><i class="fas fa-hospital"></i></div>
+                    <h3 id="card-map-h">Nearby Health Centers</h3>
+                    <p id="card-map-p">Find the nearest hospital or pharmacy based on your location and initial assessment.</p>
+                    <a href="#" class="btn-start" id="btn-maps" onclick="showSection('map')">Open Maps</a>
+                </div>
+
+                <div class="card featured">
+                    <div class="icon-box"><i class="fas fa-book-open"></i></div>
+                    <h3 id="card-wiki-h">Health Wiki</h3>
+                    <p id="card-wiki-p">Access comprehensive information about various health conditions and treatments.</p>
+                    <a href="#" class="btn-start" id="btn-wiki" onclick="showSection('wiki')">Explore Wiki</a>
+                </div>
+            </div>
+        </section>
+
+        <section id="medication" class="content-section">
+            <div class="welcome-section">
+                <div class="welcome-text">
+                    <h1 id="med-title"><i class="fas fa-capsules"></i> Medication Tracker</h1>
+                    <p id="med-desc">Manage your daily prescriptions and schedule reminders.</p>
+                </div>
+            </div>
+            <div class="card" style="margin-bottom: 25px;">
+                <h3 id="med-add-h">Add New Medication</h3>
+                <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                    <input type="text" id="med-name-in" placeholder="Medicine Name" style="padding: 12px; flex: 2; border-radius: 8px; border: 1px solid #ddd; outline: none; font-family: inherit;">
+                    <input type="time" style="padding: 12px; flex: 1; border-radius: 8px; border: 1px solid #ddd;">
+                    <button class="btn-start" id="btn-add-med" style="margin: 0; padding: 12px 25px; background: var(--primary-teal);">Add Medicine</button>
+                </div>
+            </div>
+            <div class="med-list">
+                <div class="med-item">
+                    <span id="med-item-1"><strong>Insulin Injection</strong> - 08:00 AM</span>
+                    <span style="color: var(--primary-teal); font-weight: 600;"><i class="fas fa-check-circle"></i> <span class="status-daily">Daily</span></span>
+                </div>
+                <div class="med-item">
+                    <span id="med-item-2"><strong>Panadol</strong> - 02:00 PM</span>
+                    <span style="color: #f39c12; font-weight: 600;"><i class="fas fa-clock"></i> <span class="status-pending">Pending</span></span>
+                </div>
+            </div>
+        </section>
+
+        <section id="map" class="content-section">
+            <div class="welcome-section">
+                <div class="welcome-text">
+                    <h1 id="map-title"><i class="fas fa-map-marker-alt"></i> Nearby Health Centers</h1>
+                    <p id="map-desc">Find medical support near you in Jordan.</p>
+                </div>
+            </div>
+            <div class="map-container">
+                <iframe width="100%" height="100%" frameborder="0" style="border:0" src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d216597.5851447045!2d35.834079!3d31.9515694!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x151b59021ef93751%3A0xc622631589139!2sAmman!5e0!3m2!1sen!2sjo!4v1712850000000" allowfullscreen></iframe>
+            </div>
+        </section>
+
+        <section id="wiki" class="content-section">
+            <div class="welcome-section">
+                <div class="welcome-text">
+                    <h1 id="wiki-title"><i class="fas fa-book-medical"></i> Health Education Library</h1>
+                    <p id="wiki-desc">Reliable resources curated by our medical team to help you manage your health.</p>
+                </div>
+            </div>
+            <div style="margin-bottom: 25px;">
+                <button class="btn-start" id="btn-wiki-art" onclick="toggleWiki('articles')" style="background: var(--primary-teal); margin-right: 10px;">Articles</button>
+                <button class="btn-start" id="btn-wiki-vid" onclick="toggleWiki('videos')" style="background: var(--primary-dark);">Educational Videos</button>
+            </div>
+            <div id="wiki-articles" class="wiki-grid">
+                <div class="wiki-card">
+                    <h3 id="art-1-h">Managing Type 2 Diabetes</h3>
+                    <p id="art-1-p">A comprehensive guide on diet, exercise, and blood sugar monitoring.</p>
+                    <a href="#" style="color: var(--primary-teal); font-weight: 600; text-decoration: none;" id="lnk-art-1">Read Article <i class="fas fa-external-link-alt"></i></a>
+                </div>
+                <div class="wiki-card">
+                    <h3 id="art-2-h">Understanding Hypertension</h3>
+                    <p id="art-2-p">How to interpret blood pressure readings and when to seek care.</p>
+                    <a href="#" style="color: var(--primary-teal); font-weight: 600; text-decoration: none;" id="lnk-art-2">Read Article <i class="fas fa-external-link-alt"></i></a>
+                </div>
+            </div>
+            <div id="wiki-videos" class="wiki-grid" style="display: none;">
+                <div class="wiki-card">
+                    <div style="position: relative; padding-bottom: 56.25%; height: 0; overflow: hidden; border-radius: 8px; margin-bottom: 10px;">
+                        <iframe style="position: absolute; top: 0; left: 0; width: 100%; height: 100%;" src="https://www.youtube.com/embed/wCAW_Vf7O_8" frameborder="0" allowfullscreen></iframe>
+                    </div>
+                    <h3 id="vid-1-h">What is Diabetes?</h3>
+                    <p id="vid-1-p">Educational video explaining insulin and the body.</p>
+                </div>
+                <div class="wiki-card">
+                    <div style="position: relative; padding-bottom: 56.25%; height: 0; overflow: hidden; border-radius: 8px; margin-bottom: 10px;">
+                        <iframe style="position: absolute; top: 0; left: 0; width: 100%; height: 100%;" src="https://www.youtube.com/embed/rnI6v_xZ0Z4" frameborder="0" allowfullscreen></iframe>
+                    </div>
+                    <h3 id="vid-2-h">Hypertension Guide</h3>
+                    <p id="vid-2-p">Understanding causes and risks of high blood pressure.</p>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        let currentLang = 'en';
+        const translations = {
+            en: {
+                toggle: "العربية", welcomeH1: "Welcome, Patient!", welcomeP: "Your AI-powered health assistant is ready to help you today.",
+                navOverview: "Overview", navMed: "Med Tracker", navMap: "Nearby Centers", navWiki: "Health Wiki", navLogout: "Logout",
+                labH: "Lab Interpretation", labP: "Easily understand your lab and hospital results with AI-powered explanations designed for patients.",
+                chronicH: "Chronic Diseases", chronicP: "Log daily symptoms and medications, and receive smart summaries to monitor long-term health.",
+                medH: "Medication Tracker", medP: "Never miss a dose. Schedule your medical appointments and receive timely reminders.",
+                mapH: "Nearby Health Centers", mapP: "Find the nearest hospital or pharmacy based on your location and initial assessment.",
+                wikiH: "Health Wiki", wikiP: "Access comprehensive information about various health conditions and treatments.",
+                btnStart: "Start Diagnosis", btnMonitor: "Monitor Now", btnReminders: "Set Reminders", btnMaps: "Open Maps", btnExplore: "Explore Wiki",
+                medTitle: "Medication Tracker", medDesc: "Manage your daily prescriptions and schedule reminders.", medAddH: "Add New Medication", medPlc: "Medicine Name", medBtn: "Add Medicine",
+                statusDaily: "Daily", statusPending: "Pending",
+                mapTitle: "Nearby Health Centers", mapDesc: "Find medical support near you in Jordan.",
+                wikiTitle: "Health Education Library", wikiDesc: "Reliable resources curated by our medical team to help you manage your health.",
+                wikiArt: "Articles", wikiVid: "Educational Videos",
+                art1H: "Managing Type 2 Diabetes", art1P: "A comprehensive guide on diet, exercise, and blood sugar monitoring.",
+                art2H: "Understanding Hypertension", art2P: "How to interpret blood pressure readings and when to seek care.",
+                vid1H: "What is Diabetes?", vid1P: "Educational video explaining insulin and the body.",
+                vid2H: "Hypertension Guide?", vid2P: "Understanding causes and risks of high blood pressure."
+            },
+            ar: {
+                toggle: "English", welcomeH1: "أهلاً بك أيها المريض!", welcomeP: "مساعدك الصحي الذكي جاهز لمساعدتك اليوم.",
+                navOverview: "نظرة عامة", navMed: "تتبع الأدوية", navMap: "المراكز القريبة", navWiki: "المكتبة الصحية", navLogout: "تسجيل الخروج",
+                labH: "تفسير نتائج المختبر", labP: "افهم نتائج المختبر والمستشفى بسهولة مع تفسيرات مدعومة بالذكاء الاصطناعي مصممة للمرضى.",
+                chronicH: "الأمراض المزمنة", chronicP: "سجل الأعراض والأدوية اليومية، واحصل على ملخصات ذكية لمراقبة الصحة على المدى الطويل.",
+                medH: "تتبع الأدوية", medP: "لا تفوت أي جرعة. حدد مواعيدك الطبية واحصل على تذكيرات في الوقت المناسب.",
+                mapH: "المراكز الصحية القريبة", mapP: "اعثر على أقرب مستشفى أو صيدلية بناءً على موقعك والتقييم الأولي.",
+                wikiH: "المكتبة الصحية", wikiP: "الوصول إلى معلومات شاملة حول الحالات الصحية المختلفة والعلاجات.",
+                btnStart: "ابدأ التشخيص", btnMonitor: "راقب الآن", btnReminders: "ضبط التذكيرات", btnMaps: "فتح الخريطة", btnExplore: "استكشف المكتبة",
+                medTitle: "تتبع الأدوية", medDesc: "إدارة الوصفات الطبية اليومية وجدولة التذكيرات.", medAddH: "إضافة دواء جديد", medPlc: "اسم الدواء", medBtn: "إضافة الدواء",
+                statusDaily: "يومي", statusPending: "قيد الانتظار",
+                mapTitle: "المراكز الصحية القريبة", mapDesc: "اعثر على الدعم الطبي القريب منك في الأردن.",
+                wikiTitle: "مكتبة التوعية الصحية", wikiDesc: "موارد موثوقة برعاية فريقنا الطبي لمساعدتك في إدارة صحتك.",
+                wikiArt: "مقالات", wikiVid: "فيديوهات تعليمية",
+                art1H: "إدارة السكري النوع الثاني", art1P: "دليل شامل حول النظام الغذائي والتمارين ومراقبة سكر الدم.",
+                art2H: "فهم ارتفاع ضغط الدم", art2P: "كيفية تفسير قراءات ضغط الدم ومتى يجب طلب الرعاية.",
+                vid1H: "ما هو السكري؟", vid1P: "فيديو تعليمي يشرح عمل الأنسولين في الجسم.",
+                vid2H: "دليل ضغط الدم", vid2P: "فهم أسباب ومخاطر ارتفاع ضغط الدم."
+            }
+        };
+
+        function toggleLanguage() {
+            currentLang = currentLang === 'en' ? 'ar' : 'en';
+            document.documentElement.dir = currentLang === 'ar' ? 'rtl' : 'ltr';
+            document.documentElement.lang = currentLang;
+            const t = translations[currentLang];
+            
+            document.querySelector('.lang-toggle').innerText = t.toggle;
+            document.getElementById('welcome-h1').innerText = t.welcomeH1;
+            document.getElementById('welcome-p').innerText = t.welcomeP;
+            document.getElementById('nav-overview').innerHTML = `<i class="fas fa-th-large"></i> ${t.navOverview}`;
+            document.getElementById('nav-med').innerHTML = `<i class="fas fa-capsules"></i> ${t.navMed}`;
+            document.getElementById('nav-map').innerHTML = `<i class="fas fa-map-marker-alt"></i> ${t.navMap}`;
+            document.getElementById('nav-wiki').innerHTML = `<i class="fas fa-book-medical"></i> ${t.navWiki}`;
+            document.getElementById('nav-logout').innerText = t.navLogout;
+
+            // Overview Cards
+            document.getElementById('card-lab-h').innerText = t.labH; document.getElementById('card-lab-p').innerText = t.labP;
+            document.getElementById('card-chronic-h').innerText = t.chronicH; document.getElementById('card-chronic-p').innerText = t.chronicP;
+            document.getElementById('card-med-h').innerText = t.medH; document.getElementById('card-med-p').innerText = t.medP;
+            document.getElementById('card-map-h').innerText = t.mapH; document.getElementById('card-map-p').innerText = t.mapP;
+            document.getElementById('card-wiki-h').innerText = t.wikiH; document.getElementById('card-wiki-p').innerText = t.wikiP;
+            
+            // Buttons
+            document.getElementById('btn-start-lab').innerHTML = `${t.btnStart} <i class="fas fa-arrow-right"></i>`;
+            document.getElementById('btn-monitor').innerHTML = `${t.btnMonitor} <i class="fas fa-arrow-right"></i>`;
+            document.getElementById('btn-reminders').innerText = t.btnReminders;
+            document.getElementById('btn-maps').innerText = t.btnMaps;
+            document.getElementById('btn-wiki').innerText = t.btnExplore;
+
+            // Medication Section
+            document.getElementById('med-title').innerHTML = `<i class="fas fa-capsules"></i> ${t.medTitle}`;
+            document.getElementById('med-desc').innerText = t.medDesc;
+            document.getElementById('med-add-h').innerText = t.medAddH;
+            document.getElementById('med-name-in').placeholder = t.medPlc;
+            document.getElementById('btn-add-med').innerText = t.medBtn;
+            document.querySelector('.status-daily').innerText = t.statusDaily;
+            document.querySelector('.status-pending').innerText = t.statusPending;
+
+            // Map Section
+            document.getElementById('map-title').innerHTML = `<i class="fas fa-map-marker-alt"></i> ${t.mapTitle}`;
+            document.getElementById('map-desc').innerText = t.mapDesc;
+
+            // Wiki Section
+            document.getElementById('wiki-title').innerHTML = `<i class="fas fa-book-medical"></i> ${t.wikiTitle}`;
+            document.getElementById('wiki-desc').innerText = t.wikiDesc;
+            document.getElementById('btn-wiki-art').innerText = t.wikiArt;
+            document.getElementById('btn-wiki-vid').innerText = t.wikiVid;
+            document.getElementById('art-1-h').innerText = t.art1H; document.getElementById('art-1-p').innerText = t.art1P;
+            document.getElementById('art-2-h').innerText = t.art2H; document.getElementById('art-2-p').innerText = t.art2P;
+            document.getElementById('vid-1-h').innerText = t.vid1H; document.getElementById('vid-1-p').innerText = t.vid1P;
+            document.getElementById('vid-2-h').innerText = t.vid2H; document.getElementById('vid-2-p').innerText = t.vid2P;
+        }
+
+        function showSection(sectionId) {
+            const sections = document.querySelectorAll('.content-section');
+            sections.forEach(s => s.classList.remove('active'));
+            const navItems = document.querySelectorAll('.nav-item');
+            navItems.forEach(item => item.classList.remove('active'));
+            const targetSection = document.getElementById(sectionId);
+            if (targetSection) targetSection.classList.add('active');
+            
+            navItems.forEach(item => {
+                if(item.innerText.toLowerCase().includes(sectionId.replace('overview', 'overview').replace('medication', 'med').replace('map', 'nearby').replace('wiki', 'wiki'))) {
+                    item.classList.add('active');
+                }
+            });
+        }
+
+        function toggleWiki(type) {
+            const articles = document.getElementById('wiki-articles');
+            const videos = document.getElementById('wiki-videos');
+            articles.style.display = (type === 'articles') ? 'grid' : 'none';
+            videos.style.display = (type === 'videos') ? 'grid' : 'none';
+        }
+    </script>
+</body>
+</html>

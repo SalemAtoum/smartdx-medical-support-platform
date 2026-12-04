@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart DX - Login & Register</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&family=Tajawal:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-dark: #1b3a5d; /* */
+            --primary-teal: #30c2ad; /* */
+            --bg-gradient: linear-gradient(135deg, #f5f7fa 0%, #d6e0f0 100%);
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: var(--bg-gradient);
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 0;
+            transition: all 0.3s ease;
+        }
+
+        /* تنسيق زر تبديل اللغة */
+        .lang-switch-btn {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: var(--primary-dark);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-family: 'Tajawal', sans-serif;
+            font-weight: bold;
+            z-index: 1000;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+
+        [dir="rtl"] .lang-switch-btn {
+            right: auto;
+            left: 20px;
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 1.5rem;
+            border-radius: 15px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 380px;
+            text-align: center;
+            border: 1px solid rgba(255,255,255,0.3);
+        }
+
+        /* تعديلات الاتجاهات للعربي */
+        [dir="rtl"] body { font-family: 'Tajawal', sans-serif; }
+        [dir="rtl"] .input-group i { left: auto; right: 12px; }
+        [dir="rtl"] .input-group input { padding: 10px 40px 10px 10px; text-align: right; }
+
+        .logo-area img { width: 140px; margin-bottom: 1rem; }
+        h2 { color: var(--primary-dark); margin-bottom: 1rem; font-size: 1.4rem; }
+        .input-group { margin-bottom: 1rem; position: relative; }
+        .input-group i { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--primary-dark); font-size: 0.9rem; }
+        .input-group input { width: 100%; padding: 10px 10px 10px 38px; border: 1.5px solid #ececec; border-radius: 8px; outline: none; box-sizing: border-box; font-size: 0.9rem; }
+        .role-selection { display: flex; justify-content: space-between; margin: 1rem 0; background: #fdfdfd; padding: 5px; border-radius: 8px; border: 1px solid #f0f0f0; }
+        .role-option { flex: 1; cursor: pointer; }
+        .role-option input { display: none; }
+        .role-label { display: block; padding: 8px; border-radius: 6px; color: var(--primary-dark); font-size: 0.85rem; font-weight: 500; transition: 0.3s; }
+        .role-option input:checked + .role-label { background: var(--primary-teal); color: white; }
+        .btn-submit { width: 100%; padding: 12px; background: var(--primary-dark); color: white; border: none; border-radius: 8px; font-size: 1rem; font-weight: 600; cursor: pointer; margin-top: 5px; }
+        .switch-form { margin-top: 1.2rem; font-size: 0.85rem; color: #555; border-top: 1px solid #eee; padding-top: 1rem; }
+        .switch-form a { color: var(--primary-teal); text-decoration: none; font-weight: 600; cursor: pointer; }
+        .hidden { display: none; }
+    
+        .prototype-notice {
+            margin: 0 0 18px; padding: 11px 14px; border: 1px solid #edc46c;
+            border-radius: 10px; background: #fff8e8; color: #684d16;
+            font-size: .88rem; line-height: 1.6;
+        }
+        .prototype-notice strong { font-weight: 700; }
+        .prototype-notice [lang="ar"] { display: inline; }
+        @media (max-width: 640px) { .prototype-notice { font-size: .8rem; padding: 9px 11px; } }
+
+    </style>
+</head>
+<body>
+
+    <button class="lang-switch-btn" id="lang-btn" onclick="toggleLanguage()">العربية</button>
+
+    <div class="container">
+        <div class="prototype-notice" role="note"><strong>Prototype demonstration only.</strong> No real AI service, backend, database, secure authentication, or live patient monitoring is connected. Do not use this interface for medical diagnosis or treatment decisions. <span lang="ar">نموذج تجريبي فقط: لا يوجد ربط فعلي بالذكاء الاصطناعي أو خادم أو قاعدة بيانات أو مراقبة مرضى. لا تستخدم هذه الواجهة لاتخاذ قرارات التشخيص أو العلاج.</span></div>
+        <div class="logo-area">
+            <img src="assets/brand/smartdx-logo.png" alt="Smart DX Logo">
+        </div>
+
+        <div id="login-form">
+            <h2 id="login-title">Welcome Back</h2>
+            <form onsubmit="handleAuth(event, 'login')">
+                <div class="input-group">
+                    <i class="fas fa-envelope"></i>
+                    <input type="email" id="login-email-input" placeholder="Email Address" required>
+                </div>
+                <div class="input-group">
+                    <i class="fas fa-lock"></i>
+                    <input type="password" id="login-pass-input" placeholder="Password" required>
+                </div>
+                
+                <div class="role-selection">
+                    <label class="role-option">
+                        <input type="radio" name="l-role" value="doctor">
+                        <span class="role-label" id="login-doctor-lbl"><i class="fas fa-user-md"></i> Doctor</span>
+                    </label>
+                    <label class="role-option">
+                        <input type="radio" name="l-role" value="patient" checked>
+                        <span class="role-label" id="login-patient-lbl"><i class="fas fa-user-injured"></i> Patient</span>
+                    </label>
+                </div>
+
+                <button type="submit" class="btn-submit" id="login-btn">Login</button>
+            </form>
+            <div class="switch-form">
+                <span id="no-account-txt">Don't have an account?</span> <a onclick="toggleForm()" id="signup-link">Sign up</a>
+            </div>
+        </div>
+
+        <div id="signup-form" class="hidden">
+            <h2 id="signup-title">Create Account</h2>
+            <form onsubmit="handleAuth(event, 'signup')">
+                <div class="input-group">
+                    <i class="fas fa-user"></i>
+                    <input type="text" id="signup-name-input" placeholder="Full Name (Triple Name)" required>
+                </div>
+                <div class="input-group">
+                    <i class="fas fa-envelope"></i>
+                    <input type="email" id="signup-email-input" placeholder="Email Address" required>
+                </div>
+                <div class="input-group">
+                    <i class="fas fa-lock"></i>
+                    <input type="password" id="signup-pass-input" placeholder="Password" required>
+                </div>
+                <div class="input-group">
+                    <i class="fas fa-check-circle"></i>
+                    <input type="password" id="signup-confirm-input" placeholder="Confirm Password" required>
+                </div>
+
+                <div class="role-selection">
+                    <label class="role-option">
+                        <input type="radio" name="s-role" value="doctor">
+                        <span class="role-label" id="signup-doctor-lbl"><i class="fas fa-user-md"></i> Doctor</span>
+                    </label>
+                    <label class="role-option">
+                        <input type="radio" name="s-role" value="patient" checked>
+                        <span class="role-label" id="signup-patient-lbl"><i class="fas fa-user-injured"></i> Patient</span>
+                    </label>
+                </div>
+
+                <button type="submit" class="btn-submit" id="signup-btn">Sign Up</button>
+            </form>
+            <div class="switch-form">
+                <span id="has-account-txt">Already have an account?</span> <a onclick="toggleForm()" id="login-link">Login</a>
+            </div>
+        </div>
+    </div>
+
+<script>
+    // كائن الترجمات
+    const translations = {
+        en: {
+            btn: "العربية",
+            loginTitle: "Welcome Back",
+            emailPlc: "Email Address",
+            passPlc: "Password",
+            doctor: "Doctor",
+            patient: "Patient",
+            loginBtn: "Login",
+            noAcc: "Don't have an account?",
+            signupLnk: "Sign up",
+            signupTitle: "Create Account",
+            namePlc: "Full Name (Triple Name)",
+            confirmPlc: "Confirm Password",
+            signupBtn: "Sign Up",
+            hasAcc: "Already have an account?",
+            loginLnk: "Login"
+        },
+        ar: {
+            btn: "English",
+            loginTitle: "أهلاً بك مجدداً",
+            emailPlc: "البريد الإلكتروني",
+            passPlc: "كلمة المرور",
+            doctor: "طبيب",
+            patient: "مريض",
+            loginBtn: "تسجيل الدخول",
+            noAcc: "ليس لديك حساب؟",
+            signupLnk: "إنشاء حساب جديد",
+            signupTitle: "إنشاء حساب جديد",
+            namePlc: "الاسم الكامل (الاسم الثلاثي)",
+            confirmPlc: "تأكيد كلمة المرور",
+            signupBtn: "تسجيل",
+            hasAcc: "لديك حساب بالفعل؟",
+            loginLnk: "تسجيل الدخول"
+        }
+    };
+
+    let currentLang = 'en';
+
+    function toggleLanguage() {
+        currentLang = currentLang === 'en' ? 'ar' : 'en';
+        const lang = translations[currentLang];
+
+        // تغيير اتجاه الصفحة واللغة
+        document.documentElement.lang = currentLang;
+        document.documentElement.dir = currentLang === 'ar' ? 'rtl' : 'ltr';
+
+        // تحديث النصوص
+        document.getElementById('lang-btn').innerText = lang.btn;
+        document.getElementById('login-title').innerText = lang.loginTitle;
+        document.getElementById('login-email-input').placeholder = lang.emailPlc;
+        document.getElementById('login-pass-input').placeholder = lang.passPlc;
+        document.getElementById('login-doctor-lbl').innerHTML = `<i class="fas fa-user-md"></i> ${lang.doctor}`;
+        document.getElementById('login-patient-lbl').innerHTML = `<i class="fas fa-user-injured"></i> ${lang.patient}`;
+        document.getElementById('login-btn').innerText = lang.loginBtn;
+        document.getElementById('no-account-txt').innerText = lang.noAcc;
+        document.getElementById('signup-link').innerText = lang.signupLnk;
+
+        document.getElementById('signup-title').innerText = lang.signupTitle;
+        document.getElementById('signup-name-input').placeholder = lang.namePlc;
+        document.getElementById('signup-email-input').placeholder = lang.emailPlc;
+        document.getElementById('signup-pass-input').placeholder = lang.passPlc;
+        document.getElementById('signup-confirm-input').placeholder = lang.confirmPlc;
+        document.getElementById('signup-doctor-lbl').innerHTML = `<i class="fas fa-user-md"></i> ${lang.doctor}`;
+        document.getElementById('signup-patient-lbl').innerHTML = `<i class="fas fa-user-injured"></i> ${lang.patient}`;
+        document.getElementById('signup-btn').innerText = lang.signupBtn;
+        document.getElementById('has-account-txt').innerText = lang.hasAcc;
+        document.getElementById('login-link').innerText = lang.loginLnk;
+    }
+
+    function toggleForm() {
+        document.getElementById('login-form').classList.toggle('hidden');
+        document.getElementById('signup-form').classList.toggle('hidden');
+    }
+
+    function handleAuth(event, type) {
+        event.preventDefault();
+        let role;
+        if (type === 'login') {
+            role = document.querySelector('input[name="l-role"]:checked').value;
+        } else {
+            role = document.querySelector('input[name="s-role"]:checked').value;
+        }
+
+        if (role === 'doctor') {
+            window.location.href = "doctor.html";
+        } else {
+            window.location.href = "patient.html"; 
+        }
+    }
+</script>
+
+</body>
+</html>

@@ -23,7 +23,7 @@ The repository includes screenshots of the interface and architecture/design dia
 
 ## Run locally
 
-No package installation is required for the static prototype. From the repository root, run:
+No package installation is required for the static prototype. From the repository root, run: 
 
 ```bash
 python -m http.server 8000

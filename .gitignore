@@ -1,0 +1,22 @@
+# OS and editor files
+.DS_Store
+Thumbs.db
+*.swp
+*.tmp
+.vscode/
+.idea/
+
+# Local development artifacts
+.env
+.env.*.local
+*.log
+__pycache__/
+node_modules/
+dist/
+build/
+
+# Local databases and private data
+*.db
+*.sqlite
+*.sqlite3
+*.sql.gz

@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart DX - Physician AI Support</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&family=Tajawal:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-dark: #1b3a5d;
+            --primary-teal: #30c2ad;
+            --chat-bg: #f0f4f8;
+        }
+
+        body { font-family: 'Poppins', 'Tajawal', sans-serif; background-color: var(--chat-bg); margin: 0; display: flex; height: 100vh; transition: 0.3s; }
+
+        /* دعم اللغة العربية (RTL) للوحة الطبيب */
+        [dir="rtl"] .doc-ai-info i { margin-right: 0; margin-left: 15px; }
+        [dir="rtl"] .reference-panel { border-left: none; border-right: 1px solid #eee; }
+        [dir="rtl"] .bot-msg { border-left: none; border-right: 5px solid var(--primary-teal); }
+        [dir="rtl"] .input-area input { text-align: right; }
+
+        /* Sidebar */
+        .chat-sidebar { width: 80px; background: var(--primary-dark); display: flex; flex-direction: column; align-items: center; padding: 20px 0; flex-shrink: 0; }
+        .chat-sidebar img { width: 65px; margin-bottom: 30px; }
+        .back-btn { color: white; font-size: 1.5rem; cursor: pointer; transition: 0.3s; }
+        .back-btn:hover { color: var(--primary-teal); }
+
+        /* Main Chat Layout */
+        .chat-container { flex-grow: 1; display: flex; flex-direction: column; background: white; min-width: 0; }
+
+        .chat-header { 
+            padding: 15px 30px; 
+            border-bottom: 1px solid #eee; 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center; 
+        }
+
+        .doc-ai-info { display: flex; align-items: center; }
+        .doc-ai-info i { 
+            font-size: 1.8rem; 
+            color: var(--primary-teal); 
+            margin-right: 15px; 
+            background: #e6f7f5;
+            padding: 10px;
+            border-radius: 50%;
+        }
+
+        .lang-toggle {
+            background: var(--primary-teal);
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: bold;
+            font-family: 'Tajawal';
+            margin-left: 10px;
+        }
+
+        .chat-messages { 
+            flex-grow: 1; 
+            padding: 25px; 
+            overflow-y: auto; 
+            display: flex; 
+            flex-direction: column; 
+            gap: 15px; 
+            background: #fafbfc; 
+        }
+
+        .message { max-width: 75%; padding: 15px; border-radius: 12px; font-size: 0.95rem; line-height: 1.6; animation: fadeIn 0.3s ease; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        .bot-msg { align-self: flex-start; background: white; color: var(--primary-dark); border: 1px solid #e1e8ed; border-left: 5px solid var(--primary-teal); }
+        .user-msg { align-self: flex-end; background: var(--primary-dark); color: white; }
+
+        .logic-badge {
+            display: inline-block;
+            background: #eef2f7;
+            color: #555;
+            font-size: 0.75rem;
+            padding: 2px 8px;
+            border-radius: 4px;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        .input-area { padding: 20px 30px; border-top: 1px solid #eee; display: flex; gap: 15px; align-items: center; }
+        .input-area input { flex-grow: 1; padding: 12px 20px; border: 2px solid #f0f2f5; border-radius: 30px; outline: none; transition: 0.3s; }
+        .input-area input:focus { border-color: var(--primary-teal); }
+        .btn-send { background: var(--primary-teal); color: white; border: none; width: 45px; height: 45px; border-radius: 50%; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+
+        /* Side Panel for Reference */
+        .reference-panel { width: 300px; background: #fff; border-left: 1px solid #eee; padding: 25px; display: flex; flex-direction: column; gap: 20px; flex-shrink: 0; }
+        .reference-panel h3 { color: var(--primary-dark); font-size: 1.1rem; border-bottom: 2px solid var(--primary-teal); padding-bottom: 10px; margin-top: 0; }
+        .pathway-card { background: #f8f9fa; padding: 12px; border-radius: 8px; border: 1px solid #eee; font-size: 0.85rem; }
+    
+        .prototype-notice {
+            margin: 0 0 18px; padding: 11px 14px; border: 1px solid #edc46c;
+            border-radius: 10px; background: #fff8e8; color: #684d16;
+            font-size: .88rem; line-height: 1.6;
+        }
+        .prototype-notice strong { font-weight: 700; }
+        .prototype-notice [lang="ar"] { display: inline; }
+        @media (max-width: 640px) { .prototype-notice { font-size: .8rem; padding: 9px 11px; } }
+
+    </style>
+</head>
+<body>
+
+    <div class="chat-sidebar">
+        <img src="assets/brand/smartdx-logo.png" alt="Logo">
+        <a href="doctor.html" class="back-btn"><i class="fas fa-chevron-left"></i></a>
+    </div>
+
+    <div class="chat-container">
+        <div class="prototype-notice" role="note"><strong>Prototype demonstration only.</strong> No real AI service, backend, database, secure authentication, or live patient monitoring is connected. Do not use this interface for medical diagnosis or treatment decisions. <span lang="ar">نموذج تجريبي فقط: لا يوجد ربط فعلي بالذكاء الاصطناعي أو خادم أو قاعدة بيانات أو مراقبة مرضى. لا تستخدم هذه الواجهة لاتخاذ قرارات التشخيص أو العلاج.</span></div>
+        <div class="chat-header">
+            <div class="doc-ai-info">
+                <i class="fas fa-user-md"></i>
+                <div>
+                    <h4 id="header-title" style="margin:0;">Clinical Decision Support</h4>
+                    <span id="header-status" style="font-size: 0.8rem; color: #2ecc71;"><i class="fas fa-check-double"></i> Demo Interface</span>
+                </div>
+            </div>
+            <div>
+                <button class="lang-toggle" onclick="toggleLanguage()">العربية</button>
+            </div>
+        </div>
+
+        <div class="chat-messages" id="chat-box">
+            <div class="message bot-msg">
+                <span class="logic-badge" id="badge-ready">System Ready</span><br>
+                <span id="initial-msg">Welcome, Doctor. I am ready to assist you in diagnostic branching. You can input patient symptoms, or ask for the clinical logic behind a specific condition.</span>
+            </div>
+        </div>
+
+        <div class="input-area">
+            <input type="text" id="user-input" placeholder="Enter symptoms or diagnostic query...">
+            <button class="btn-send" onclick="sendMessage()"><i class="fas fa-paper-plane"></i></button>
+        </div>
+    </div>
+
+    <div class="reference-panel">
+        <h3 id="ref-title"><i class="fas fa-project-diagram"></i> Quick Pathways</h3>
+        <div class="pathway-card">
+            <strong id="path-a-title">Pathway A: Respiratory</strong>
+            <p id="path-a-desc" style="margin:5px 0 0; color:#777;">Symptom Match: Cough + Fever > Rule [FL-02]</p>
+        </div>
+        <div class="pathway-card">
+            <strong id="path-b-title">Pathway B: Chronic</strong>
+            <p id="path-b-desc" style="margin:5px 0 0; color:#777;">Symptom Match: High Glucose > Rule [DB-05]</p>
+        </div>
+        <button id="btn-tree" style="background: var(--primary-dark); color: white; border: none; padding: 10px; border-radius: 5px; cursor: pointer; font-size: 0.85rem; font-family: 'Tajawal';">View Full Logic Tree</button>
+    </div>
+
+    <script>
+        let currentLang = 'en';
+        const translations = {
+            en: {
+                toggle: "العربية",
+                title: "Clinical Decision Support",
+                status: "Demo Mode - No Clinical Engine Connected",
+                badge: "System Ready",
+                initial: "Welcome, Doctor. I am ready to assist you in diagnostic branching. You can input patient symptoms, or ask for the clinical logic behind a specific condition.",
+                placeholder: "Enter symptoms or diagnostic query...",
+                refTitle: "Quick Pathways",
+                pathA: "Pathway A: Respiratory",
+                pathADesc: "Symptom Match: Cough + Fever > Rule [FL-02]",
+                pathB: "Pathway B: Chronic",
+                pathBDesc: "Symptom Match: High Glucose > Rule [DB-05]",
+                btnTree: "View Full Logic Tree",
+                analyzing: "Demo response only: no clinical rule engine is connected and no diagnosis or clinical recommendation is generated."
+            },
+            ar: {
+                toggle: "English",
+                title: "دعم القرار السريري",
+                status: "وضع تجريبي - لا توجد آلية سريرية متصلة",
+                badge: "النظام جاهز",
+                initial: "أهلاً بك يا دكتور. أنا مستعد لمساعدتك في تشخيص الحالات. يمكنك إدخال أعراض المريض أو الاستفسار عن المنطق الطبي خلف حالة معينة.",
+                placeholder: "أدخل الأعراض أو استعلام التشخيص...",
+                refTitle: "مسارات سريعة",
+                pathA: "مسار أ: تنفسي",
+                pathADesc: "طابق الأعراض: سعال + حرارة > قاعدة [FL-02]",
+                pathB: "مسار ب: مزمن",
+                pathBDesc: "طابق الأعراض: سكر مرتفع > قاعدة [DB-05]",
+                btnTree: "عرض شجرة المنطق الكاملة",
+                analyzing: "رسالة تجريبية فقط: لا توجد آلية قواعد سريرية متصلة، ولا يتم إنشاء تشخيص أو توصية سريرية."
+            }
+        };
+
+        function toggleLanguage() {
+            currentLang = currentLang === 'en' ? 'ar' : 'en';
+            document.documentElement.dir = currentLang === 'ar' ? 'rtl' : 'ltr';
+            document.documentElement.lang = currentLang;
+
+            const t = translations[currentLang];
+            document.querySelector('.lang-toggle').innerText = t.toggle;
+            document.getElementById('header-title').innerText = t.title;
+            document.getElementById('header-status').innerHTML = `<i class="fas fa-check-double"></i> ${t.status}`;
+            document.getElementById('badge-ready').innerText = t.badge;
+            document.getElementById('initial-msg').innerText = t.initial;
+            document.getElementById('user-input').placeholder = t.placeholder;
+            document.getElementById('ref-title').innerHTML = `<i class="fas fa-project-diagram"></i> ${t.refTitle}`;
+            document.getElementById('path-a-title').innerText = t.pathA;
+            document.getElementById('path-a-desc').innerText = t.pathADesc;
+            document.getElementById('path-b-title').innerText = t.pathB;
+            document.getElementById('path-b-desc').innerText = t.pathBDesc;
+            document.getElementById('btn-tree').innerText = t.btnTree;
+        }
+
+        function sendMessage() {
+            const input = document.getElementById('user-input');
+            const chatBox = document.getElementById('chat-box');
+            if (input.value.trim() === "") return;
+
+            const userDiv = document.createElement('div');
+            userDiv.className = 'message user-msg';
+            userDiv.innerText = input.value;
+            chatBox.appendChild(userDiv);
+
+            setTimeout(() => {
+                const botDiv = document.createElement('div');
+                botDiv.className = 'message bot-msg';
+                const rule = currentLang === 'en' ? 'DEMO' : 'تجريبي';
+                botDiv.innerHTML = `<span class="logic-badge">${rule}</span><br>${translations[currentLang].analyzing}`;
+                chatBox.appendChild(botDiv);
+                chatBox.scrollTop = chatBox.scrollHeight;
+            }, 1000);
+
+            input.value = "";
+            chatBox.scrollTop = chatBox.scrollHeight;
+        }
+    </script>
+</body>
+</html>
